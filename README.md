@@ -11,6 +11,7 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="examples/quickstart.ipynb">Notebook</a> ·
+  <a href="https://github.com/Vandyshge/pka_calculator/releases/download/v1.4.0/pika-november-seed1.zip">Download weights</a> ·
   <a href="docs/prediction.md">Prediction guide</a> ·
   <a href="#run-on-slurm">Slurm</a> ·
   <a href="docs/validation.md">Validation</a> ·
@@ -33,9 +34,10 @@ python -m pip install -e '.[ml]'
 ```
 
 The Python import is `pka_calculator` and the CLI is `pka-calculator`.
-Prediction requires a local model bundle with a TOML manifest and its
-checkpoints. See the [model setup guide](docs/prediction.md#model-files)
-and [example manifest](examples/november-seed1.toml). ORCA is required
+To run predictions, [download the November seed-1 model bundle (ZIP, 76 MB)](https://github.com/Vandyshge/pka_calculator/releases/download/v1.4.0/pika-november-seed1.zip)
+and extract it. Keep `bundle.toml` and `weights/` together, then pass the
+path to the extracted manifest to `Predictor`. See the
+[model setup guide](docs/prediction.md#model-files) for details. ORCA is required
 for xTB-assisted prediction. Slurm is required when the selected profile
 uses the Slurm backend.
 

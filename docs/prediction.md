@@ -62,6 +62,10 @@ gain does not establish a performance guarantee for this deployment policy.
 
 ## Model files
 
+[Download the November seed-1 bundle from the v1.4.0 release](https://github.com/Vandyshge/pka_calculator/releases/download/v1.4.0/pika-november-seed1.zip).
+Extract the ZIP and use its `bundle.toml` with `Predictor(bundle=...)`.
+The archive also includes `SHA256SUMS` for the manifest and six checkpoints.
+
 `examples/november-seed1.toml` describes six existing checkpoints from
 `retrain_no_sampl_holdout_2026-11-03/models`, under
 `~/pKa/iupac_high-confidence_v2_3` on softcluster. The files are separate
@@ -133,7 +137,7 @@ From the CLI, add `--submit` to `predict-smiles`, then use
 Detached QC currently uses the built-in adapters and a Slurm profile.
 Synchronous calls also support injected model and QC implementations.
 
-## Private model distribution
+## Packaging a custom model bundle
 
 With the checkpoint files next to the manifest, run
 `python examples/pack_model_bundle.py bundle.toml model-bundle.zip`.
