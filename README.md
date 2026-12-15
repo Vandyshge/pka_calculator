@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
+  <a href="examples/quickstart.ipynb">Notebook</a> ·
   <a href="docs/prediction.md">Prediction guide</a> ·
   <a href="#run-on-slurm">Slurm</a> ·
   <a href="docs/validation.md">Validation</a> ·
@@ -39,6 +40,9 @@ for xTB-assisted prediction. Slurm is required when the selected profile
 uses the Slurm backend.
 
 ## Quick start
+
+The [Jupyter notebook](examples/quickstart.ipynb) walks through model setup,
+pKa and pKaH predictions, and a detachable Slurm run.
 
 Predict the acidic pKa of acetic acid from its structure:
 
