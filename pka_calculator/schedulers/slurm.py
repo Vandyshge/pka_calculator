@@ -112,8 +112,7 @@ def _batch_script(
         sbatch.append("#SBATCH --exclusive")
     sbatch.extend(str(line) for line in slurm.extra_sbatch_lines)
 
-    module_lines = ["module purge"] if orca.modules else []
-    module_lines.extend(f"module load {shlex.quote(module)}" for module in orca.modules)
+    module_lines = orca_module_lines(orca)
     env_lines = [
         f"export {key}={shlex.quote(value)}" for key, value in orca.environment.items()
     ]
@@ -169,6 +168,17 @@ def _batch_script(
         "",
     ]
     return "\n".join(sbatch + body)
+
+
+def orca_module_lines(orca: OrcaConfig) -> list[str]:
+    lines = []
+    if orca.module_init:
+        lines.append(f"source {shlex.quote(orca.module_init)} || exit 1")
+    if orca.modules:
+        lines.append("module purge || exit 1")
+    lines.extend(f"module use {shlex.quote(path)} || exit 1" for path in orca.module_paths)
+    lines.extend(f"module load {shlex.quote(name)} || exit 1" for name in orca.modules)
+    return lines
 
 
 def prepare_batch_scripts(
@@ -309,7 +319,9 @@ def _recover_array_submissions(df: pd.DataFrame, project_dir: Path) -> None:
             ).write_text(task_job_id, encoding="utf-8")
 
 
-def submit_batches(project_dir: str | Path, *, skip_submitted: bool = True) -> pd.DataFrame:
+def submit_batches(
+    project_dir: str | Path, *, skip_submitted: bool = True, env: dict[str, str] | None = None,
+) -> pd.DataFrame:
     project_dir = Path(project_dir).expanduser().resolve()
     path = project_dir / "batches.csv"
     if not path.exists():
@@ -320,6 +332,7 @@ def submit_batches(project_dir: str | Path, *, skip_submitted: bool = True) -> p
             df[column] = ""
     _recover_array_submissions(df, project_dir)
     slurm = ProjectConfig.from_toml(project_dir / "config.toml").slurm
+    process_options = {"env": env} if env is not None else {}
 
     pending: list[int] = []
     for idx, row in df.iterrows():
@@ -362,6 +375,7 @@ def submit_batches(project_dir: str | Path, *, skip_submitted: bool = True) -> p
             result = subprocess.run(
                 ["sbatch", "--parsable", f"--array={array_range}", str(array_script)],
                 cwd=array_dir, text=True, capture_output=True, check=False,
+                **process_options,
             )
             if result.returncode != 0:
                 raise RuntimeError(
@@ -394,6 +408,7 @@ def submit_batches(project_dir: str | Path, *, skip_submitted: bool = True) -> p
             result = subprocess.run(
                 ["sbatch", "--parsable", str(row["script_path"])],
                 cwd=batch_dir, text=True, capture_output=True, check=False,
+                **process_options,
             )
             if result.returncode != 0:
                 raise RuntimeError(

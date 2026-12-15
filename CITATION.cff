@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite this repository."
+title: "PIKA: Molecular pKa prediction from SMILES"
+version: "1.4.0"
+type: software
+authors:
+  - family-names: Vandyshev
+    given-names: Georgii
+license: MIT
+repository-code: "https://github.com/Vandyshge/pka_calculator"

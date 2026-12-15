@@ -17,6 +17,8 @@ from .models import CalculationLevel
 class OrcaConfig:
     executable: str = "orca"
     modules: tuple[str, ...] = ()
+    module_init: str | None = None
+    module_paths: tuple[str, ...] = ()
     environment: dict[str, str] = field(
         default_factory=lambda: {
             "OMP_NUM_THREADS": "1",
@@ -94,6 +96,8 @@ class ProjectConfig:
         orca = OrcaConfig(
             executable=str(orca_raw.get("executable", "orca")),
             modules=tuple(str(x) for x in orca_raw.get("modules", [])),
+            module_init=orca_raw.get("module_init"),
+            module_paths=tuple(str(x) for x in orca_raw.get("module_paths", [])),
             environment={str(k): str(v) for k, v in orca_raw.get("environment", {}).items()}
             or OrcaConfig().environment,
         )

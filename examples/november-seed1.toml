@@ -1,0 +1,49 @@
+schema_version = 1
+bundle_id = "november-2026-seed1"
+
+[targets.pka]
+# 80th percentile of absolute compact/wide disagreement on development OOF.
+threshold = 0.7155368257
+
+[[targets.pka.structural]]
+id = "pka-compact-november-seed1"
+adapter = "compact-dmpnn-v1"
+checkpoint = "weights/pka-compact.pt"
+sha256 = "1c393badaa12824f17cc8460b99b8524ab0e58d08af5938c057706b807371060"
+
+[[targets.pka.structural]]
+id = "pka-wide-november-seed1"
+adapter = "wide-dmpnn-v1"
+checkpoint = "weights/pka-wide.pt"
+sha256 = "3115973f9c979d22f8a30e58f375e24153348134103876108f999dcbae50a2cc"
+
+[targets.pka.hybrid]
+id = "pka-compact-qc-november-seed1"
+replaces = "pka-compact-november-seed1"
+adapter = "compact-dmpnn-v1"
+checkpoint = "weights/pka-hybrid.pt"
+sha256 = "080ccc10f6e197f0b2c8648c6713a4b1f72fedec5b2a2bb640f7e0995a530f63"
+qc_protocol = "orca611-gfn2-alpb-water-opt-parent-v1"
+
+[targets.pkah]
+threshold = 0.6478522073
+
+[[targets.pkah.structural]]
+id = "pkah-compact-november-seed1"
+adapter = "compact-dmpnn-v1"
+checkpoint = "weights/pkah-compact.pt"
+sha256 = "22431f4f684f69cdaa9c4c6388ef31fed4d529b8e7aeef892d881a7bafd26d52"
+
+[[targets.pkah.structural]]
+id = "pkah-wide-november-seed1"
+adapter = "wide-dmpnn-v1"
+checkpoint = "weights/pkah-wide.pt"
+sha256 = "e8bbf85a6762c5735ca781c1206309b865dc9e79919ab809daa82024596e8af1"
+
+[targets.pkah.hybrid]
+id = "pkah-compact-qc-november-seed1"
+replaces = "pkah-compact-november-seed1"
+adapter = "compact-dmpnn-v1"
+checkpoint = "weights/pkah-hybrid.pt"
+sha256 = "e97a584ab197e0047e7cbf9864e533cf37578690e1c78e7f5339c103ae76df62"
+qc_protocol = "orca611-gfn2-alpb-water-opt-parent-v1"

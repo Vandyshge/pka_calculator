@@ -1,0 +1,17 @@
+[execution]
+backend = "slurm"
+timeout_seconds = 1800
+
+[orca]
+executable = "orca"
+module_init = "/etc/profile.d/lmod.sh"
+modules = ["gnu9/9.4.0", "openmpi4/4.1.1", "orca/6.1.1"]
+
+[slurm]
+partition = "normal"
+node_cores = 2
+memory = "2G"
+walltime = "00:08:00"
+calculations_per_job = 32
+array_max_parallel = 2
+worker_preflight = false # The protocol uses one core per calculation and no MPI ranks.

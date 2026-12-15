@@ -243,12 +243,14 @@ class Dispatcher:
         return selected
 
     def _make_slots(self) -> list[Slot]:
-        hwloc_map = {cpu: os_cpu_to_hwloc_core_id(cpu) for cpu in self.allowed_cpus}
+        # Serial ORCA is pinned by taskset. Only MPI workers need hwloc IDs.
+        hwloc_map = ({cpu: os_cpu_to_hwloc_core_id(cpu) for cpu in self.allowed_cpus}
+                     if self.cores_per_calc > 1 else {})
         slots: list[Slot] = []
         for slot_id in range(self.max_workers):
             start = slot_id * self.cores_per_calc
             cpus = self.allowed_cpus[start : start + self.cores_per_calc]
-            hwloc_ids = [hwloc_map[cpu] for cpu in cpus]
+            hwloc_ids = [hwloc_map[cpu] for cpu in cpus] if hwloc_map else []
             if len(set(hwloc_ids)) != len(hwloc_ids):
                 raise RuntimeError(
                     f"Worker slot {slot_id} maps multiple OS CPUs to the same hwloc core: "
@@ -440,8 +442,9 @@ class Dispatcher:
         )
 
         env = os.environ.copy()
-        env["OMPI_MCA_hwloc_base_cpu_list"] = hwloc_list
-        env["OMPI_MCA_hwloc_base_report_bindings"] = "1"
+        if hwloc_list:
+            env["OMPI_MCA_hwloc_base_cpu_list"] = hwloc_list
+            env["OMPI_MCA_hwloc_base_report_bindings"] = "1"
 
         # ORCA must be called directly. It launches its own mpirun for parallel modules.
         cmd = [
@@ -631,7 +634,7 @@ class Dispatcher:
             self._event("DISPATCHER_FINISH", successes=successes, failures=failures)
             return 0
 
-        if self.preflight:
+        if self.preflight and self.cores_per_calc > 1:
             print("===== OpenMPI worker-isolation preflight =====", flush=True)
             for slot in self.slots:
                 self._preflight_slot(slot)

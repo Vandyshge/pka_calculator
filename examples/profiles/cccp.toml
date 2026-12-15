@@ -1,0 +1,19 @@
+[execution]
+backend = "slurm"
+timeout_seconds = 1800
+
+[orca]
+executable = "orca"
+module_init = "/etc/profile.d/modules.sh"
+module_paths = ["/home/CCP/shared/modules/modulefiles/"]
+modules = ["orca/6.1.1"]
+
+[slurm]
+partition = "AMD7V12-RTX4500-CCP"
+account = "ccp"
+node_cores = 2
+memory = "2G"
+walltime = "00:08:00"
+calculations_per_job = 32
+array_max_parallel = 2
+worker_preflight = false

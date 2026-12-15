@@ -417,6 +417,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--value-column")
     p.add_argument("--all-sites", action="store_true")
     p.set_defaults(func=cmd_interactive)
+    from .prediction.cli import register as register_prediction
+
+    register_prediction(sub)
     return parser
 
 
